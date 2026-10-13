@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proficiency from Eye Movements</title>
+<meta name="description" content="Language Proficiency Assessment from Eye Movements in Naturalistic Passage Reading. EMNLP 2026. LaCC Lab, Technion.">
+<meta name="keywords" content="language proficiency, eye tracking, reading, L2, EyeScore, second language assessment, EMNLP 2026">
+<meta property="og:title" content="Language Proficiency Assessment from Eye Movements in Naturalistic Passage Reading">
+<meta property="og:description" content="Eye movements in ordinary passage reading reveal English L2 proficiency. EMNLP 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* One centered column, matching the lab's project pages: title block, link buttons, TL;DR, sections, BibTeX, more from the lab. */
+:root{
+  --bg:#ffffff; --surface:#f5f6f8; --fg:#16181d; --muted:#5a606b; --rule:#e2e5ea;
+  --blue:#1f6fbf; --blue-soft:#8fb9e6; --orange:#c2690a; --grey:#a7adb7;
+  --btn:#16181d; --btn-fg:#ffffff;
+  --body:"DM Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121418; --surface:#1b1e24; --fg:#eceef2; --muted:#a3a9b4; --rule:#2c3038;
+  --blue:#7fb2ec; --blue-soft:#3d6796; --orange:#f0a24f; --grey:#5d636e;
+  --btn:#eceef2; --btn-fg:#121418; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121418; --surface:#1b1e24; --fg:#eceef2; --muted:#a3a9b4; --rule:#2c3038;
+  --blue:#7fb2ec; --blue-soft:#3d6796; --orange:#f0a24f; --grey:#5d636e;
+  --btn:#eceef2; --btn-fg:#121418; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.6;padding:0 16px}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+main{max-width:960px;margin:0 auto;padding-block:48px 64px;display:flex;flex-direction:column;gap:56px}
+
+header{text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center}
+h1{font-weight:700;font-size:clamp(28px,4.4vw,44px);line-height:1.15;margin:0;text-wrap:balance;max-width:26ch}
+.k-blue{color:var(--blue)} .k-orange{color:var(--orange)}
+.authors{font-size:19px;margin:0}
+.authors a{color:var(--fg);text-decoration-color:var(--rule);text-underline-offset:4px}
+.authors a:hover{color:var(--blue)}
+.authors sup{color:var(--muted)}
+.aff,.eq{margin:0;color:var(--muted);font-size:16px}
+.eq{font-size:14px;margin-top:-12px}
+.venue{margin:0;font-weight:500;font-size:18px}
+.buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:var(--btn);color:var(--btn-fg);text-decoration:none;font-weight:500;font-size:16px;font-family:var(--body)}
+.btn:hover{opacity:.85}
+button.btn{border:0;cursor:pointer}
+.btn.lab{background:transparent;color:var(--fg);border:2px solid var(--fg)}
+.btn svg{width:18px;height:18px;flex:none}
+.tldr{max-width:760px;margin:6px auto 0;text-align:left;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px 18px}
+.tldr code{font-family:var(--mono);font-size:12px;border:1px solid var(--rule);border-radius:6px;padding:1px 6px;margin-right:8px;color:var(--muted);background:var(--bg)}
+
+section{display:flex;flex-direction:column;gap:16px}
+h2{font-size:26px;margin:0;text-align:center}
+h3{margin:0;font-size:19px}
+.lead{margin:0 auto;max-width:68ch;text-align:center;color:var(--muted)}
+.abstract p{margin:0 auto;max-width:68ch;text-align:justify;hyphens:auto}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;text-align:center}
+.stat b{display:block;font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:15px}
+
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--rule);border-radius:12px;padding:16px 18px;min-width:0}
+.card p{margin:6px 0 0;color:var(--muted);font-size:16px}
+.card .tag{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+
+/* Method flow */
+.flow{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+.step{flex:1 1 150px;min-width:0;border:2px solid var(--rule);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.step b{font-size:16px} .step span{color:var(--muted);font-size:15px}
+.row.es .step{border-color:var(--blue)} .row.pr .step{border-color:var(--orange)}
+.row.es .step.out{background:var(--blue);color:var(--bg)} .row.es .step.out span{color:var(--bg);opacity:.85}
+.row.pr .step.out{background:var(--orange);color:var(--bg)} .row.pr .step.out span{color:var(--bg);opacity:.85}
+.arrow{align-self:center;color:var(--muted);font-size:22px;flex:none}
+.rowlabel{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:0}
+.rowlabel.es{color:var(--blue)} .rowlabel.pr{color:var(--orange)}
+.illus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center}
+@media (max-width:760px){.illus{grid-template-columns:minmax(0,1fr)}}
+.illus svg{width:100%;height:auto;max-width:400px;justify-self:center}
+.illus p{margin:0 0 10px;color:var(--muted)}
+.illus p b{color:var(--fg)}
+.feats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{border:1px solid var(--rule);border-radius:999px;padding:4px 12px;font-size:15px;background:var(--surface)}
+.chip i{font-style:normal;color:var(--muted)}
+
+/* Charts */
+.panel{border:1px solid var(--rule);border-radius:14px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:18px;padding:3px;background:var(--surface);flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--muted);font:500 14px var(--body);padding:5px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--btn);color:var(--btn-fg)}
+.plot{position:relative;display:flex;flex-direction:column;gap:4px}
+.crow{display:grid;grid-template-columns:104px minmax(0,1fr) 62px;align-items:center;gap:10px;min-height:26px}
+.crow.sub{min-height:16px}
+.clabel{font-size:14px;text-align:right;line-height:1.25}
+.track{position:relative;height:22px}
+.crow.sub .track{height:14px}
+.bar{position:absolute;top:2px;bottom:2px;border-radius:4px}
+.cval{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cval s{text-decoration:none;color:var(--muted)}
+.overlay{position:absolute;top:0;bottom:22px;left:114px;right:72px;pointer-events:none}
+.gl{position:absolute;top:0;bottom:0;border-left:1px solid var(--rule)}
+.gl.zero{border-left:1.5px solid var(--muted)}
+.refl{position:absolute;top:-6px;bottom:0;border-left:2px dashed var(--fg)}
+.axis{position:relative;height:18px;margin-left:114px;margin-right:72px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.axis span{position:absolute;transform:translateX(-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.dash{width:16px;height:0;border-top:2px dashed var(--fg);border-radius:0;vertical-align:3px}
+.legend i.dot{border-radius:50%}
+.legend i.ring{border-radius:50%;background:transparent!important;border:2px solid var(--blue)}
+.note{font-size:14px;color:var(--muted);margin:0;text-align:center}
+.sep{border-top:1px dashed var(--rule);margin:4px 0}
+.track .dot{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%)}
+.track .dot.ring{background:var(--bg);border:2.5px solid var(--blue)}
+.result{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center}
+@media (max-width:860px){.result{grid-template-columns:minmax(0,1fr)}}
+.takeaways{display:flex;flex-direction:column;gap:16px;min-width:0}
+.takeaways p{margin:4px 0 0;color:var(--muted)}
+@media (max-width:520px){
+  .crow{grid-template-columns:78px minmax(0,1fr) 54px;gap:8px}
+  .overlay{left:86px;right:62px} .axis{margin-left:86px;margin-right:62px}
+  .clabel{font-size:13px}
+  .panel{padding:16px 12px 12px}
+}
+
+.tk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:tk}
+@media (max-width:760px){.tk{grid-template-columns:minmax(0,1fr)}}
+.tk div{border-left:3px solid var(--blue);padding:4px 0 4px 16px;font-size:18px;font-weight:500}
+.tk div:nth-child(2){border-color:var(--orange)} .tk div:nth-child(3){border-color:var(--fg)}
+
+.bib{position:relative;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;overflow-x:auto}
+.bib pre{margin:0;font-family:var(--mono);font-size:14px;line-height:1.55;white-space:pre}
+.copy{position:absolute;top:10px;right:10px;border:1px solid var(--rule);background:var(--bg);color:var(--fg);border-radius:8px;padding:4px 12px;font:500 14px var(--body);cursor:pointer}
+
+.more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.more-grid{grid-template-columns:minmax(0,1fr)}}
+.more-grid a{border:1px solid var(--rule);border-radius:12px;padding:12px 16px;text-decoration:none;color:var(--fg);display:flex;flex-direction:column}
+.more-grid a:hover{border-color:var(--blue)}
+.more-grid span{color:var(--muted);font-size:14px}
+.more-lab{text-align:center;margin:8px 0 0}
+footer{max-width:960px;margin:0 auto;padding-block:20px 40px;border-top:1px solid var(--rule);color:var(--muted);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1><span class="k-orange">Language Proficiency Assessment</span> from <span class="k-blue">Eye Movements</span> in Naturalistic Passage Reading</h1>
+  <p class="authors">
+    Shachar Frenkel<sup>*</sup>, Ido Falah<sup>*</sup>,
+    <a href="https://omershubi.github.io/">Omer Shubi</a>,
+    <a href="https://people.csail.mit.edu/berzak/">Yevgeni Berzak</a>
+  </p>
+  <p class="eq">* Equal contribution</p>
+  <p class="aff">Faculty of Data and Decision Sciences, Technion – Israel Institute of Technology</p>
+  <p class="venue">EMNLP 2026</p>
+  <div class="buttons">
+    <a class="btn" href="https://arxiv.org/abs/2608.30583">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Paper</a>
+    <a class="btn" href="https://github.com/lacclab/Proficiency-Assessment-from-Eye-Movements">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>Code</a>
+    <a class="btn" href="#bibtex">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 7h6v6H6.5c0 2 1 3 3 3.5V19c-3.5-.5-5.5-3-5.5-7zm10 0h6v6h-3.5c0 2 1 3 3 3.5V19c-3.5-.5-5.5-3-5.5-7z"/></svg>Cite This Paper</a>
+  </div>
+  <div class="buttons">
+    <a class="btn lab" href="https://github.com/lacclab/OneStop-Eye-Movements">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>OneStop Data</a>
+    <a class="btn lab" href="https://lacclab.github.io/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>LaCC Lab</a>
+  </div>
+  <p class="tldr"><code>TL;DR</code>How your eyes move while reading ordinary English passages reveals your <span class="k-orange">English proficiency</span>. The <span class="k-blue">eye movement score</span> is slightly biased toward native languages close to English, a simple correction removes the bias, and the score is more reliable than standard proficiency tests.</p>
+</header>
+
+<section class="abstract" aria-labelledby="abs">
+  <h2 id="abs">Abstract</h2>
+  <p>Standard language proficiency tests rely on linguistic tasks such as vocabulary, grammar and reading comprehension quizzes. An alternative, cognitively motivated approach, introduced in Berzak et al. (2018), proposed instead to predict language proficiency from behavioral traces of eye movements in reading. In this work, we validate and extend this approach from single sentences to more naturalistic reading of contextualized passages in English as a second language, new proficiency measures, prediction models, and reading in an information seeking regime. We find that the approach is effective in all these evaluations. We further address two key open questions on eye movement based proficiency testing: (1) potential scoring biases that reflect the proximity of the reader’s native language to English, which may undermine validity, and (2) its reliability. We find that eye movement based proficiency scores are indeed biased towards L1s that are linguistically closer to English. We propose a score debiasing method which effectively remedies this issue. The reliability analyses suggest that eye movement proficiency scores are more reliable than standard language proficiency scores. Overall, our results strengthen and broaden the empirical foundations for future eye movement based language assessment technologies.</p>
+</section>
+
+<section aria-labelledby="contrib">
+  <h2 id="contrib">Three Questions</h2>
+  <div class="cards">
+    <div class="card"><span class="tag">01 · Replication</span><h3>Does it work on passages?</h3><p>Yes. Across 1,265 L2 readers, two corpora, three proficiency tests and two reading regimes.</p></div>
+    <div class="card"><span class="tag">02 · Validity</span><h3>Is it biased by native language?</h3><p>Yes, toward L1s close to English. A simple debiasing step removes most of it.</p></div>
+    <div class="card"><span class="tag">03 · Reliability</span><h3>Is it consistent?</h3><p>Very. Average Cronbach’s α of 0.98, higher than TOEFL, IELTS and Michigan.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="meth">
+  <h2 id="meth">Method</h2>
+  <p class="lead">Two ways to turn eye movements into a proficiency score.</p>
+  <div class="flow">
+    <p class="rowlabel es">EyeScore · no external test needed</p>
+    <div class="row es">
+      <div class="step"><b>L2 reader</b><span>Reads English passages with eye tracking</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Feature vector</b><span>One of five eye movement feature sets</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Compare</b><span>Cosine similarity to the average L1 reader</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step out"><b>EyeScore</b><span>Reads like a native speaker?</span></div>
+    </div>
+    <p class="rowlabel pr">Predicted test score · trained on external tests</p>
+    <div class="row pr">
+      <div class="step"><b>L2 reader</b><span>Reads English passages with eye tracking</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Feature vector</b><span>Same feature sets</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step"><b>Regression</b><span>Ridge · LightGBM · TabPFN-3</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="step out"><b>Test score</b><span>LexTALE · Michigan · Composite</span></div>
+    </div>
+  </div>
+
+  <div class="illus">
+    <svg viewBox="0 0 340 240" role="img" aria-label="Illustration: EyeScore is the cosine similarity between an L2 reader's feature vector and the L1 prototype vector.">
+      <line x1="40" y1="215" x2="330" y2="215" stroke="var(--rule)" stroke-width="1.5"/>
+      <line x1="40" y1="215" x2="40" y2="10" stroke="var(--rule)" stroke-width="1.5"/>
+      <g fill="var(--blue)" opacity=".35">
+        <circle cx="154.8" cy="154" r="4.5"/><circle cx="179.9" cy="127.6" r="4.5"/><circle cx="134.6" cy="141.1" r="4.5"/>
+        <circle cx="155.2" cy="111.3" r="4.5"/><circle cx="126.6" cy="165" r="4.5"/><circle cx="189.7" cy="106.3" r="4.5"/>
+        <circle cx="147.2" cy="125" r="4.5"/><circle cx="183.8" cy="144.9" r="4.5"/><circle cx="168" cy="139" r="4.5"/>
+      </g>
+      <defs>
+        <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--blue)"/></marker>
+        <marker id="ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="var(--orange)"/></marker>
+      </defs>
+      <line x1="40" y1="215" x2="203.8" y2="100.3" stroke="var(--blue)" stroke-width="3" marker-end="url(#ab)"/>
+      <line x1="40" y1="215" x2="153.8" y2="88.7" stroke="var(--orange)" stroke-width="2.5" marker-end="url(#ao)"/>
+      <line x1="40" y1="215" x2="71.2" y2="68.3" stroke="var(--orange)" stroke-width="2.5" marker-end="url(#ao)"/>
+      <path d="M89.1 180.6 A60 60 0 0 0 52.5 156.3" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+      <text x="74" y="160" font-size="14" fill="var(--muted)" font-style="italic">θ</text>
+      <text x="210" y="98" font-size="13" font-weight="700" fill="var(--blue)">L1 prototype</text>
+      <text x="210" y="114" font-size="12" fill="var(--muted)">mean of native readers</text>
+      <text x="160" y="80" font-size="13" font-weight="700" fill="var(--orange)">L2 reader A</text>
+      <text x="82" y="74"font-size="13" font-weight="700" fill="var(--orange)">L2 reader B</text>
+      <text x="210" y="232" font-size="11" fill="var(--muted)" text-anchor="middle">eye movement feature space</text>
+    </svg>
+    <div>
+      <p><b>EyeScore = cos θ.</b> Each reader becomes a vector of eye movement features. The closer an L2 reader’s vector points to the average native (L1) reader, the higher their EyeScore. Reader A scores higher than reader B.</p>
+      <p><b>Five feature sets</b>, from coarse averages to word-by-word reading times:</p>
+      <div class="feats">
+        <span class="chip">Avg. Fix. <i>· mean fixation measures</i></span>
+        <span class="chip">S-Clusters <i>· per part of speech</i></span>
+        <span class="chip">WP-Coefs <i>· sensitivity to length, frequency, surprisal</i></span>
+        <span class="chip">Transitions <i>· saccades between words</i></span>
+        <span class="chip">Word Fix. <i>· per-word reading times</i></span>
+      </div>
+      <p style="margin-top:10px">The baseline is <b>reading speed</b> (words per minute), which needs no eye tracker.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="data">
+  <h2 id="data">Data</h2>
+  <div class="stats">
+    <div class="stat"><b>1,265</b><span>L2 readers of English</span></div>
+    <div class="stat"><b>18 + 10</b><span>native languages (MECO L2 · OneStopL2)</span></div>
+    <div class="stat"><b>455</b><span>L1 reference readers</span></div>
+    <div class="stat"><b>3</b><span>proficiency tests: LexTALE, Michigan, Composite</span></div>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>MECO L2</h3><p>1,106 L2 readers from 18 L1 backgrounds and 95 L1 readers. Everyone reads the same 12 informational texts.</p></div>
+    <div class="card"><h3>OneStopL2</h3><p>278 L2 readers from 10 L1 backgrounds reading newswire passages, for comprehension or information seeking.</p></div>
+    <div class="card"><h3>OneStop</h3><p>360 English L1 readers with the same design and texts as OneStopL2, used as the native reference.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="res1">
+  <h2 id="res1">Result 1 · Eye Movements Track Proficiency</h2>
+  <p class="lead">Pearson r between eye movement scores and standard proficiency tests for L2 readers.</p>
+  <div class="panel">
+    <div class="controls">
+      <div class="seg" data-key="approach" role="group" aria-label="Approach">
+        <button data-v="eyescore" aria-pressed="true">EyeScore</button>
+        <button data-v="predict" aria-pressed="false">Predicted score (Ridge)</button>
+      </div>
+      <div class="seg" data-key="test" role="group" aria-label="Dataset and test">
+        <button data-v="meco-lex" aria-pressed="true">MECO L2 · LexTALE</button>
+        <button data-v="meco-comp" aria-pressed="false">MECO L2 · Composite</button>
+        <button data-v="os-lex" aria-pressed="false">OneStopL2 · LexTALE</button>
+        <button data-v="os-mich" aria-pressed="false">OneStopL2 · Michigan</button>
+      </div>
+      <div class="seg" data-key="regime" role="group" aria-label="Text regime">
+        <button data-v="any" aria-pressed="true">Any Text</button>
+        <button data-v="fixed" aria-pressed="false">Fixed Text</button>
+      </div>
+    </div>
+    <div class="plot" id="chart1"></div>
+    <div class="legend">
+      <span><i style="background:var(--grey)"></i>Reading speed (no eye tracker)</span>
+      <span><i style="background:var(--blue)"></i>Eye movement features</span>
+      <span><i class="dash"></i>r between two standard tests</span>
+    </div>
+    <p class="note" id="note1"></p>
+  </div>
+  <div class="cards">
+    <div class="card"><h3>Beyond reading speed</h3><p>Eye movement features consistently beat words-per-minute. WP-Coefs is best when test texts are new; per-word features are best when they are known.</p></div>
+    <div class="card"><h3>Close to test–test agreement</h3><p>Two standard tests agree at r = 0.55–0.61 here. Predicted scores reach r = 0.62, at the low end of agreement between major tests (0.61–0.85).</p></div>
+    <div class="card"><h3>Robust</h3><p>Results hold for any text, for information seeking reading, and for LightGBM and TabPFN-3 models.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="res2">
+  <h2 id="res2">Result 2 · Native Language Bias, and a Fix</h2>
+  <p class="lead">EyeScore compares L2 readers to native English readers. Does it favor readers whose L1 is closer to English, beyond their actual proficiency?</p>
+  <div class="result">
+    <div class="panel">
+      <div class="controls">
+        <div class="seg" data-key="btest" role="group" aria-label="Dataset and test">
+          <button data-v="meco-lex" aria-pressed="true">MECO · LexTALE</button>
+          <button data-v="meco-comp" aria-pressed="false">MECO · Composite</button>
+          <button data-v="os-lex" aria-pressed="false">OneStopL2 · LexTALE</button>
+          <button data-v="os-mich" aria-pressed="false">OneStopL2 · Michigan</button>
+        </div>
+      </div>
+      <div class="plot" id="chart2"></div>
+      <div class="legend">
+        <span><i style="background:var(--orange)"></i>EyeScore</span>
+        <span><i style="background:var(--blue)"></i>Debiased · seen L1</span>
+        <span><i style="background:var(--blue-soft)"></i>Debiased · new L1</span>
+      </div>
+      <p class="note">Bias slope: how much EyeScore drops, relative to the test, as the reader’s L1 gets further from English. 0 = no bias. Any Text regime; debiasing fitted on LexTALE. * p&lt;0.05, ** p&lt;0.01, *** p&lt;0.001.</p>
+    </div>
+    <div class="takeaways">
+      <div><h3 class="k-orange">The bias is real</h3><p>Readers with L1s distant from English get lower EyeScores than their test scores predict. Significant on MECO L2 for every feature set.</p></div>
+      <div><h3 class="k-blue">Debiasing removes it</h3><p>Subtract the bias predicted from the reader’s L1 distance to English. The slope drops to near zero, even for L1s never seen in training.</p></div>
+      <div><h3>No cost to validity</h3><p>Debiased and original EyeScore correlate at 0.99, and correlations with tests change by less than 0.02.</p></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="res3">
+  <h2 id="res3">Result 3 · More Reliable than Standard Tests</h2>
+  <p class="lead">Do readers get the same score across different passages? Reliability of EyeScore vs. widely used proficiency tests.</p>
+  <div class="panel">
+    <div class="controls">
+      <div class="seg" data-key="rdata" role="group" aria-label="Dataset">
+        <button data-v="meco" aria-pressed="true">MECO L2</button>
+        <button data-v="os" aria-pressed="false">OneStopL2</button>
+      </div>
+    </div>
+    <div class="plot" id="chart3"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--blue)"></i>Cronbach’s α</span>
+      <span><i class="ring"></i>Split-half r</span>
+      <span><i class="dot" style="background:var(--grey)"></i>Standard test reliability</span>
+    </div>
+    <p class="note">Any Text regime. Axis starts at 0.75. TOEFL iBT shows overall reported reliability; IELTS is the mean α of reading and listening.</p>
+  </div>
+</section>
+
+<section aria-labelledby="tkh">
+  <h2 id="tkh">Takeaways</h2>
+  <div class="tk">
+    <div>Eye movements in ordinary reading reveal L2 proficiency.</div>
+    <div>Native language bias exists, and can be corrected.</div>
+    <div>Eye movement scores are highly reliable.</div>
+  </div>
+</section>
+
+<section aria-labelledby="bibtex">
+  <h2 id="bibtex">BibTeX</h2>
+  <div class="bib">
+    <button class="copy" id="copy">Copy</button>
+<pre id="bibtext">@article{frenkel2026proficiency,
+  title   = {Language Proficiency Assessment from Eye Movements in Naturalistic Passage Reading},
+  author  = {Frenkel, Shachar and Falah, Ido and Shubi, Omer and Berzak, Yevgeni},
+  journal = {arXiv preprint arXiv:2608.30583},
+  note    = {Accepted to EMNLP 2026},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2608.30583}
+}</pre>
+  </div>
+</section>
+
+<section class="more" aria-labelledby="more-h">
+  <h2 id="more-h">Read More from Our Lab</h2>
+  <div class="more-grid">
+    <a href="https://lacclab.github.io/Readability-Evaluation-Using-Reading-Ease-Landing/"><b>Readability and Reading Ease</b><span>Computational Linguistics 2026</span></a>
+    <a href="https://eyebench.github.io/"><b>EyeBench</b><span>NeurIPS 2025</span></a>
+    <a href="https://lacclab.github.io/Decoding-Reading-Goals-from-Eye-Movements-Landing/"><b>Decoding Reading Goals</b><span>ACL 2025</span></a>
+    <a href="https://lacclab.github.io/Text-Simplification-Effects-Landing/"><b>Text Simplification Effects</b><span>CogSci 2025</span></a>
+    <a href="https://lacclab.github.io/Surprisal-Reading-Regimes-Landing/"><b>Surprisal in Reading Regimes</b><span>CoNLL 2024</span></a>
+    <a href="https://lacclab.github.io/Open-Ended-Goal-Decoding-Landing/"><b>Open-Ended Goal Decoding</b><span>ICLR 2026</span></a>
+  </div>
+  <p class="more-lab"><a class="btn lab" href="https://lacclab.github.io/">LaCC Lab · Technion</a></p>
+</section>
+
+</main>
+<footer>Language, Computation and Cognition Lab, Technion · <a href="https://lacclab.github.io/">lacclab.github.io</a></footer>
+
+<script>
+// Values from the paper. Stars mark significance (Tables 1-2: vs. reading speed; Table 3: slope ≠ 0).
+const FEATS = ['Reading speed','Avg. Fix.','S-Clusters','WP-Coefs','Transitions','Word Fix.'];
+const V = {
+  eyescore: { // Table 1
+    'meco-lex':  {fixed:['.48','.49','.50','.54***','.48','.54***'],  any:['.48','.50','.50','.54***',null,null]},
+    'meco-comp': {fixed:['.45','.45','.47','.51***','.40*','.51***'], any:['.45','.46','.46','.51***',null,null]},
+    'os-lex':    {fixed:['.47','.48','.50','.49','.51','.54**'],      any:['.48','.49','.51','.51',null,null]},
+    'os-mich':   {fixed:['.47','.50','.50','.51','.49','.55**'],      any:['.47','.49','.51','.52',null,null]}
+  },
+  predict: { // Table 2, Ridge regression
+    'meco-lex':  {fixed:['.48','.55***','.56***','.56***','.55***','.62***'], any:['.48','.54***','.55***','.56***',null,null]},
+    'meco-comp': {fixed:['.44','.54***','.55***','.55***','.56***','.59***'], any:['.44','.54***','.54***','.54***',null,null]},
+    'os-lex':    {fixed:['.42','.47','.49','.48','.50*','.56***'],           any:['.47','.55*','.57*','.58*',null,null]},
+    'os-mich':   {fixed:['.37','.45*','.47*','.46*','.47**','.52***'],       any:['.47','.56*','.57*','.56*',null,null]}
+  }
+};
+const TESTREF = {'meco-lex':0.55,'meco-comp':0.55,'os-lex':0.61,'os-mich':0.61};
+const B = { // Table 3: [EyeScore, debiased seen L1, debiased new L1] per feature set (Any Text)
+  'meco-lex':  [['-1.37***','-0.05','-0.43'],['-0.78***','-0.03','-0.14'],['-0.43**','-0.02','-0.11'],['-0.52***','-0.02','-0.10']],
+  'meco-comp': [['-1.97***','-0.60','-0.98**'],['-1.18***','-0.40','-0.51*'],['-0.71***','-0.28','-0.37*'],['-0.71***','-0.19*','-0.27**']],
+  'os-lex':    [['-1.28','0.00','-0.01'],['-0.75','0.00','0.03'],['-0.53','-0.01','0.03'],['-0.63','-0.01','-0.01']],
+  'os-mich':   [['-1.87*','-0.62','-0.57'],['-1.15','-0.39','-0.35'],['-0.88','-0.36','-0.30'],['-0.88*','-0.25','-0.24']]
+};
+const R = { // Table 4: [alpha, split-half r]
+  meco: [[.98,.93],[.98,.92],[.98,.93],[.91,.79]],
+  os:   [[.99,.98],[.99,.98],[1.00,.98],[.99,.95]]
+};
+const STD = [['Michigan',.91,.92],['IELTS',.91,null],['TOEFL iBT',.90,null]];
+
+const state = {approach:'eyescore', test:'meco-lex', regime:'any', btest:'meco-lex', rdata:'meco'};
+const parse = s => ({v: parseFloat(s), stars: (s.match(/\*+/)||[''])[0]});
+const fmt = v => (v<0?'−':'')+Math.abs(v).toFixed(2).replace(/^0/,'');
+const pct = (v,lo,hi) => ((v-lo)/(hi-lo)*100).toFixed(2)+'%';
+
+function frame(el, rowsHtml, lo, hi, ticks, extras){
+  const grid = ticks.map(t=>`<div class="gl${t===0?' zero':''}" style="left:${pct(t,lo,hi)}"></div>`).join('');
+  const axis = ticks.map(t=>`<span style="left:${pct(t,lo,hi)}">${t===0?'0':(t<0?'−':'')+String(Math.abs(t))}</span>`).join('');
+  el.innerHTML = `<div class="overlay">${grid}${extras||''}</div>${rowsHtml}<div class="axis">${axis}</div>`;
+}
+
+function chart1(){
+  const lo=0, hi=0.7, vals=V[state.approach][state.test][state.regime];
+  const rows = FEATS.map((f,i)=>{
+    const s=vals[i];
+    if(!s) return `<div class="crow"><div class="clabel" style="color:var(--muted)">${f}</div><div class="track"></div><div class="cval"><s>Fixed only</s></div></div>`;
+    const {v,stars}=parse(s);
+    return `<div class="crow"><div class="clabel">${f}</div><div class="track"><div class="bar" style="left:0;width:${pct(v,lo,hi)};background:${i?'var(--blue)':'var(--grey)'}"></div></div><div class="cval">${fmt(v)}<s>${stars}</s></div></div>`;
+  }).join('');
+  const ref = TESTREF[state.test];
+  frame(document.getElementById('chart1'), rows, lo, hi, [0,.1,.2,.3,.4,.5,.6,.7], `<div class="refl" style="left:${pct(ref,lo,hi)}"></div>`);
+  const pair = state.test.startsWith('meco') ? 'LexTALE and Composite' : 'LexTALE and Michigan';
+  document.getElementById('note1').textContent =
+    `Dashed line: r = ${fmt(ref)} between ${pair} on the same readers. * p<0.05, ** p<0.01, *** p<0.001 vs. reading speed. ` +
+    (state.regime==='any' ? 'Transitions and Word Fix. need the same texts for all readers, so apply only in Fixed Text.' : 'Fixed Text: eye movement data from other readers is available for the test passages.');
+}
+
+function chart2(){
+  const lo=-2.1, hi=0.2, cols=['var(--orange)','var(--blue)','var(--blue-soft)'], names=['EyeScore','Seen L1','New L1'];
+  const rows = B[state.btest].map((trip,i)=>{
+    const subs = trip.map((s,j)=>{
+      const {v,stars}=parse(s);
+      const a=Math.min(v,0), b=Math.max(v,0);
+      return `<div class="crow sub"><div class="clabel">${j===0?`<b>${FEATS[i]}</b>`:''}</div><div class="track"><div class="bar" title="${names[j]}" style="left:${pct(a,lo,hi)};width:calc(${pct(b,lo,hi)} - ${pct(a,lo,hi)} + 1px);background:${cols[j]}"></div></div><div class="cval">${fmt(v)}<s>${stars}</s></div></div>`;
+    }).join('');
+    return subs + (i<3?'<div style="height:8px"></div>':'');
+  }).join('');
+  frame(document.getElementById('chart2'), rows, lo, hi, [-2,-1.5,-1,-.5,0]);
+}
+
+function chart3(){
+  const lo=0.75, hi=1.0;
+  const row=(label,a,sh,grey)=>`<div class="crow"><div class="clabel">${label}</div><div class="track">${sh!=null?`<div class="dot ring" style="left:${pct(sh,lo,hi)}${grey?';border-color:var(--grey)':''}"></div>`:''}<div class="dot" style="left:${pct(a,lo,hi)};background:${grey?'var(--grey)':'var(--blue)'}"></div></div><div class="cval">α ${a.toFixed(2)}</div></div>`;
+  const es = R[state.rdata].map((p,i)=>row(i?FEATS[i]:'Reading speed',p[0],p[1],false)).join('');
+  const std = STD.map(s=>row(s[0],s[1],s[2],true)).join('');
+  frame(document.getElementById('chart3'),
+    `<div class="clabel" style="text-align:left;font-weight:700;color:var(--blue)">EyeScore</div>${es}<div class="sep"></div><div class="clabel" style="text-align:left;font-weight:700;color:var(--muted)">Standard tests</div>${std}`,
+    lo, hi, [.75,.8,.85,.9,.95,1]);
+}
+
+const draw = {approach:chart1, test:chart1, regime:chart1, btest:chart2, rdata:chart3};
+document.querySelectorAll('.seg').forEach(seg=>{
+  seg.addEventListener('click', e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+    state[seg.dataset.key]=b.dataset.v; draw[seg.dataset.key]();
+  });
+});
+chart1(); chart2(); chart3();
+
+document.getElementById('copy').addEventListener('click', async e=>{
+  try{ await navigator.clipboard.writeText(document.getElementById('bibtext').textContent); e.target.textContent='Copied'; }
+  catch(_){ e.target.textContent='Select & copy'; }
+  setTimeout(()=>e.target.textContent='Copy', 1600);
+});
+</script>
+</body>
+</html>
